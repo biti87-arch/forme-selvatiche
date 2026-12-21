@@ -20,6 +20,10 @@ STATO LAVORO (20/12/2026): contenuto confermato da Massy in chat («procedi pure
 | M | Non trasformato | In cima alla Scheda un selettore «Non trasformato / ultima forma» (21/12, richiesta di Massy): la scheda del personaggio non trasformato è sempre a un tocco. |
 | L | Dati salvati | Stessa chiave `formeSelvatiche.v1`; campi nuovi aggiunti da `migrate()` vuoti. |
 
-## Punti da segnalare nei manuali (non toccati nell'app)
+## Correzioni del 21/12 (Animali e Parassitiche 2.5.3, Vol. 1 2.5.7)
+- Pilotare imbarcazioni su Saggezza; Pilotare mezzi terrestri resta su Destrezza.
+- Testi allineati: «Fortitudine» → «ai TS su Tempra», «Artigianato (strutture)» → «Professione (muratore)», «Professione marinaio» → «Pilotare imbarcazioni», riparazione dell'armatura con Professione (fabbro) CD 15. Patch: sorgenti/patch_correzioni_21-12.py.
+
+## Punti segnalati il 20/12 (risolti il 21/12)
 - Bonus razziali di alcune forme con termini fuori sistema: «Fortitudine» (= TS su Tempra?) e «+4 Artigianato (strutture)» (Artigianato non esiste: Professione?). L'app li lascia solo come testo.
 - Pilotare imbarcazioni / mezzi terrestri: nel Vol. 1 manca la caratteristica chiave; l'app usa Destrezza.
