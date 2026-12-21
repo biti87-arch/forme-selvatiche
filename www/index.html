@@ -159,13 +159,46 @@ details.filt[open] > summary{margin-bottom:6px}
   .stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* scheda completa */
+.tlist{display:flex;flex-direction:column;gap:6px}
+.tlist .check{align-items:flex-start}.tlist .check input{margin-top:3px;flex:none}
+textarea.plain{font-family:var(--sans);font-size:.92rem;min-height:70px}
+.skhead,.skrow{display:grid;grid-template-columns:minmax(0,1fr) 26px 54px 26px 54px;gap:6px;align-items:center}
+.skhead{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-top:10px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.skhead span:not(:first-child){text-align:center}
+.skrow{padding:4px 0;border-bottom:1px dotted var(--line)}
+.skrow .skn{font-size:.92rem;line-height:1.2}.skrow .skn small{color:var(--muted);font-size:.72rem;white-space:nowrap}
+.skrow .skn input{padding:4px 6px;font-size:.9rem}
+.skrow input[type=number]{padding:5px 4px;text-align:center}
+.skrow input[type=checkbox]{width:18px;height:18px;justify-self:center;accent-color:var(--accent)}
+.bad{color:var(--cond)}
+.vseg{margin:0 0 10px;max-width:100%;width:fit-content;display:flex}.vseg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vseg button:disabled{opacity:.5;cursor:default}
+.sk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px}
+.skr summary{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dotted var(--line);cursor:pointer;list-style:none}
+.skr summary::-webkit-details-marker{display:none}
+.skr .cl{color:var(--accent2);font-size:.7rem;font-weight:700;margin-left:5px;text-transform:uppercase}
+.skr.un summary{color:var(--muted)}
+.skr .hint{padding:4px 0 6px}
+.pfbars{display:flex;flex-direction:column;gap:6px}
+.pfbars > div{display:grid;grid-template-columns:86px 1fr 64px;gap:8px;align-items:center}
+.pfbars .k{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.pfbars b{text-align:right}
+.bar{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent2)}
+.bar.fer i{background:var(--cond)}.bar.tmp i{background:var(--gold)}
+table.inc{width:100%;border-collapse:collapse;font-size:.92rem}
+table.inc th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);padding:4px 3px}
+table.inc td{padding:4px 3px;border-bottom:1px dotted var(--line)}
+.slb{white-space:nowrap;text-align:right}
+.mini{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface2);font-weight:700;cursor:pointer;margin-left:4px}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand">
       <h1>Forme Selvatiche</h1>
-      <small>Collana v2.4 · Libri delle Forme Selvatiche: Animali, Vegetali, Parassitiche, Elementali, Draconiche, Giganti</small>
+      <small>Collana v2.5 · Libri delle Forme Selvatiche: Animali, Vegetali, Parassitiche, Elementali, Draconiche, Giganti</small>
     </div>
     <div class="seg" role="group" aria-label="Classe">
       <button id="cls-druido" type="button">Druido</button>
@@ -281,6 +314,69 @@ const shapeL=pg=>pg.fFoc?Math.min(pg.livello+4,totL(pg)):pg.livello;
 const rapOk=pg=>pg.classe==="druido"&&!!pg.fRap&&(+pg.livello||0)>=8;
 const rapRed=pg=>rapOk(pg)?({mov:2,vel:4}[pg.fRapAz]||0):0;
 const paMax=pg=>1+Math.floor(Math.min(totBAB(pg),20)/4);
+/* ------------------------------------------------------------ scheda completa */
+// Abilità del sistema (Vol. 1 2.5.6): [nome, caratteristica, solo con addestramento, penalità d'armatura (Nuotare doppia), background]
+const ABIL=[["Acrobazia","Des",0,1,0],["Artista della fuga","Des",0,1,0],["Camuffare","Car",0,0,0],["Cavalcare","Des",0,1,0],
+ ["Conoscenze (arcane)","Int",1,0,0],["Conoscenze (dungeon)","Int",1,0,0],["Conoscenze (generali)","Int",1,0,1],["Conoscenze (ingegneria)","Int",1,0,1],["Conoscenze (natura)","Int",1,0,0],["Conoscenze (nobiltà)","Int",1,0,1],["Conoscenze (proibite)","Int",1,0,0],["Conoscenze (religioni)","Int",1,0,0],["Conoscenze (scientifiche)","Int",1,0,1],["Conoscenze (storia e leggende)","Int",1,0,1],
+ ["Diplomazia","Car",0,0,0],["Disattivare congegni","Des",1,1,0],["Furtività","Des",0,1,0],["Intimidire","Car",0,0,0],["Intrattenere","Car",0,0,1],["Intuizione","Sag",0,0,0],["Nuotare","For",0,2,0],["Percezione","Sag",0,0,0],
+ ["Pilotare imbarcazioni","Des",0,0,1],["Pilotare mezzi terrestri","Des",0,0,1],["Professione","Sag",1,0,1],["Professione 2","Sag",1,0,1],["Raggirare","Car",0,0,0],["Rapidità di mano","Des",1,1,1],["Sapienza magica","Int",1,0,0],["Scalare","For",0,1,0],["Sopravvivenza","Sag",0,0,0],["Utilizzare congegni magici","Car",1,0,0],["Valutare","Int",0,0,1],["Volare","Des",0,1,0]];
+// Abilità di classe (Vol. 2 2.5.23)
+const ABIL_CLS={druido:["Cavalcare","Conoscenze (natura)","Nuotare","Percezione","Professione","Sapienza magica","Scalare","Sopravvivenza","Volare"],
+ morfico:["Acrobazia","Cavalcare","Conoscenze (natura)","Furtività","Intimidire","Nuotare","Percezione","Professione","Scalare","Sopravvivenza"]};
+const ABIL_NAMES=ABIL.map(a=>a[0]).filter(n=>!/^Professione/.test(n));
+// Talenti del Vol. 5 3.0.2 calcolati dall'app
+const TAL_FISSI=[["iniz","Iniziativa migliorata","+4 Iniziativa"],["rob","Robustezza","+3 PF, +1 per DV oltre il 3°"],["rifl","Riflessi fulminei","+2 Riflessi"],["temp","Tempra possente","+2 Tempra"],["vol","Volontà di ferro","+2 Volontà"],["sch","Schivare","+1 di schivare alla CA"]];
+const TAL_ABIL=[["acrobatico","Acrobatico",["Acrobazia","Volare"]],["allerta","Allerta",["Intuizione","Percezione"]],["atletico","Atletico",["Nuotare","Scalare"]],["autosuff","Autosufficiente",["Professione (cerusico)","Sopravvivenza"]],["furtivo","Furtivo",["Artista della fuga","Furtività"]],["ingann","Ingannevole",["Camuffare","Raggirare"]],["strada","Intelligenza da strada",["Conoscenze (generali)","Intuizione"]],["manolesta","Manolesta",["Disattivare congegni","Rapidità di mano"]],["persuas","Persuasivo",["Diplomazia","Intimidire"]]];
+// Incantesimi del Druido (incantatore di 9° livello: Tabelle incantesimi del Vol. 2), livelli di magia 0-9 per livello di classe 1-20
+const INC_CON=[["4","4","","","","","","","",""],["5","6","","","","","","","",""],["6","8","","","","","","","",""],["7","8","4","","","","","","",""],["7","10","6","","","","","","",""],["7","10","8","4","","","","","",""],["7","12","8","6","","","","","",""],["7","12","10","8","4","","","","",""],["7","12","10","8","6","","","","",""],["7","12","12","10","8","4","","","",""],["7","12","12","10","8","6","","","",""],["7","12","12","12","10","8","4","","",""],["7","12","12","12","10","8","6","","",""],["7","12","12","12","12","10","8","4","",""],["7","12","12","12","12","10","8","6","",""],["7","12","12","12","12","12","10","8","4",""],["7","12","12","12","12","12","10","8","6",""],["7","12","12","12","12","12","12","10","8","2"],["7","12","12","12","12","12","12","10","8","4"],["7","12","12","12","12","12","12","12","10","6"]];
+const INC_GIO=[["5","3","","","","","","","",""],["5","4","","","","","","","",""],["5","5","","","","","","","",""],["5","5","3","","","","","","",""],["5","5","4","","","","","","",""],["5","5","4","3","","","","","",""],["5","5","5","4","","","","","",""],["5","5","5","4","3","","","","",""],["5","5","5","5","4","","","","",""],["5","5","5","5","4","3","","","",""],["5","5","5","5","5","4","","","",""],["5","5","5","5","5","4","3","","",""],["5","5","5","5","5","5","4","","",""],["5","5","5","5","5","5","4","3","",""],["5","5","5","5","5","5","5","4","",""],["5","5","5","5","5","5","5","4","3",""],["5","5","5","5","5","5","5","5","4",""],["5","5","5","5","5","5","5","5","4","2"],["5","5","5","5","5","5","5","5","5","2"],["5","5","5","5","5","5","5","5","5","3"]];
+const talOf=p=>p.tal||{};
+function withTal(pg){const t=talOf(pg);if(!t.iniz&&!t.rifl&&!t.temp&&!t.vol&&!t.sch)return pg;
+  return {...pg,bonus:{...pg.bonus,iniz:(+pg.bonus.iniz||0)+(t.iniz?4:0),tsRif:(+pg.bonus.tsRif||0)+(t.rifl?2:0),tsTem:(+pg.bonus.tsTem||0)+(t.temp?2:0),tsVol:(+pg.bonus.tsVol||0)+(t.vol?2:0)},
+    ca:{...pg.ca,sch:(+pg.ca.sch||0)+(t.sch?1:0)}}}
+const robPF=pg=>talOf(pg).rob?3+Math.max(0,totL(pg)-3):0;
+const usaDadi=pg=>pg.pfDadi!==""&&pg.pfDadi!=null;
+function pfBase(pg){return usaDadi(pg)?(+pg.pfDadi||0)+mod(+pg.car.Cos||10)*totL(pg)+robPF(pg)+(+pg.pfAltri||0):(+pg.pf||0)}
+function splitTop(t){const out=[];let d=0,cur="";for(const c of t){if(c==="(")d++;if(c===")")d--;if((c===","||c===";")&&d===0){out.push(cur.trim());cur=""}else cur+=c}if(cur.trim())out.push(cur.trim());return out}
+// bonus razziali della forma: incondizionati in r, situazionali in cond
+function formBon(txt,size){const r={},cond=[];if(!txt)return {r,cond};
+  const names=["Iniziativa"].concat(ABIL_NAMES).sort((a,b)=>b.length-a.length);
+  splitTop(txt).forEach(part=>{const m=/^\+(\d+)\s+(?:a |ad |alle prove di )?(.*)$/.exec(part);if(!m)return;const v=+m[1];let rest=m[2];
+    const nm=names.find(n=>rest.startsWith(n));if(!nm)return;rest=rest.slice(nm.length).trim();
+    const sz=/^\((Minuscola|Piccola|Media|Grande|Enorme|Mastodontica)\)$/.exec(rest);
+    if(sz){if(sz[1]===size)r[nm]=Math.max(r[nm]||0,v);return}
+    if(rest===""||rest==="automatico"){r[nm]=Math.max(r[nm]||0,v);return}
+    const pc=/^\((\+\d+.*)\)$/.exec(rest);
+    if(pc){r[nm]=Math.max(r[nm]||0,v);cond.push(`${nm} ${pc[1]}`);return}
+    cond.push(`${nm} +${v} ${rest.replace(/^\((.*)\)$/,"$1")}`)});
+  return {r,cond}}
+function skLabel(nome,a){return /^Professione/.test(nome)?"Professione"+(a&&a.nome?` (${a.nome})`:""):nome}
+function skIsCls(p,nome){const a=(p.abil||{})[nome]||{};return a.cls!=null?!!a.cls:(ABIL_CLS[p.classe]||[]).includes(nome)}
+// punti abilità: (4 + Int) per livello di classe, +2 di background (Vol. 1), più quelli di altre classi a mano
+function skillPts(p){const L=p.livello,ab=p.abil||{};const n=Math.max(1,4+mod(+p.car.Int||10))*L+(+p.puntiExtra||0),b=2*L;
+  let tot=0,bg=0;const TL=totL(p),over=[];ABIL.forEach(([nome,,,,isBg])=>{const g=+(ab[nome]||{}).g||0;tot+=g;if(isBg)bg+=g;if(g>TL)over.push(skLabel(nome,ab[nome]))});
+  const bgUsed=Math.min(b,bg);return {n,b,nUsed:tot-bgUsed,bgUsed,over,TL}}
+function attNames(){if(attNames.c)return attNames.c;const s=new Set(["Artigli","Schianti","Chele","Colpo senz'armi"]);
+  FORME.forEach(f=>Object.values(f.attacchi||{}).forEach(z=>(z.alts||[]).forEach(alt=>alt.forEach(a=>s.add(canon(a.name))))));
+  return attNames.c=[...s].sort((a,b)=>a.localeCompare(b,"it"))}
+const sameAtt=(x,a)=>!!x&&(x.toLowerCase()===(a.name||"").toLowerCase()||x.toLowerCase()===(a.canon||canon(a.name||"")).toLowerCase());
+// armi impugnate in forma naturale
+function armiNat(pg,B,For,Des,szM,enl){const mel=[],dist=[];const bt=+pg.bonus.txc||0,bd=+pg.bonus.danni||0,g=pg._paG||0,af=talOf(pg).af||"";
+  (pg.armi||[]).filter(w=>w&&w.dado).forEach(w=>{const pot=+w.pot||0,foc=af&&w.nome&&af.toLowerCase()===w.nome.toLowerCase()?1:0;const d=wScale(w.dado,enl?1:0);const n=babAttacks(B);
+    const it=tx=>Array.from({length:n},(_,i)=>tx-5*i);
+    if(w.tipo==="distanza"){const tx=B+Des+szM+bt+pot+foc,tot=pot+bd;
+      dist.push({n:1,name:w.nome||"Arma a distanza",dice:d,tx,iter:it(tx),dmg:d+(tot?sg(tot).replace("−","-"):""),crit:w.crit||null,extra:[],tags:["arma impugnata"].concat(foc?["Arma focalizzata"]:[]),detail:[`potenziamento ${sg(pot)}`,"nessun modificatore di Forza"]});return}
+    const two=w.tipo==="due",tx=B+For+szM+bt+pot+foc-g,sp=two?(For<0?For:Math.floor(For*1.5)):For,pa=g?(two?3*g:2*g):0,tot=sp+pot+bd+pa;
+    mel.push({n:1,name:w.nome||"Arma",dice:d,tx,iter:it(tx),dmg:d+(tot?sg(tot).replace("−","-"):""),crit:w.crit||null,extra:[],tags:[two?"a due mani":"arma impugnata"].concat(foc?["Arma focalizzata"]:[]),
+      detail:[`${two?"1½":""}For ${sg(sp)}`,`potenziamento ${sg(pot)}`].concat(bd?[`altri ${sg(bd)}`]:[],pa?[`Attacco Poderoso ${sg(pa)}`]:[])})});
+  return {mel,dist}}
+// usi giornalieri della trasformazione (Vol. 2: Forma selvatica del Druido, Mutaforma del Morfico)
+function usiForma(p){const L=p.livello;
+  if(p.classe==="druido"){if(!effDruid(p))return null;return {nome:"Forma selvatica",max:L>=20?null:1+Math.floor(L/2),durata:L>=11?"1 ora":L>=7?"10 minuti":"1 minuto"}}
+  if(L<4)return null;return {nome:"Mutaforma",max:Math.max(0,Math.floor(L/2)+mod(+p.car.Sag||10)),durata:L>=11?"1 ora":"10 minuti"}}
+function pfStato(p,R){const max=R.pfMax,feM=Math.ceil(max/2),faM=Math.floor(max/2),s=p.stato||{};
+  const fa=Math.max(0,faM-(+s.fat||0)),fe=Math.max(0,feM-(+s.fer||0)),tmp=Math.max(0,R.pfTemp-(+s.tmp||0));
+  return {max,feM,faM,fa,fe,tmp,over:Math.max(0,(+s.fer||0)-feM)}}
 function withBuffs(pg){const on=(pg.buff||[]).filter(b=>b.on);const tl=totL(pg);
   const paG=pg.pa&&pg.paOn?Math.max(1,Math.min(+pg.paG||paMax(pg),paMax(pg))):0;
   const tmp=(+pg.pfTemp||0)*(pg.pfTempDV?tl:1);
@@ -512,12 +608,15 @@ function buildAttacks(pg,alt,T,opts){
   }
   if(cls==="druido"&&pg.archetipo==="elementalista"&&opts.vol==="elementali"){const n=1+(L>=12)+(L>=16)+(L>=20);
     list.forEach(a=>{if(a.dice)a.extra.push(`${n}d6 [${(pg.affinita||"fuoco").toUpperCase()}]`);a.tags.push("Forma primeva")})}
+  const TT=talOf(pg);
+  if(TT.anm)list.forEach(a=>{if(sameAtt(TT.anm,a)&&a.dice&&!a.noroll){a.dice=wScale(a.dice,1);a.tags.push("Attacco naturale migliorato")}});
+  if(TT.af)list.forEach(a=>{if(sameAtt(TT.af,a))a.tags.push("Arma focalizzata")});
   const dmgCount=list.filter(a=>a.dice&&!a.noroll).reduce((s,a)=>s+a.n,0);
   const single=dmgCount===1;
   const B=totBAB(pg), sm=mod(effCar(pg,"For")), am=opts.acc?mod(effCar(pg,"Des")):sm, ex=+pg.bonus.txc||0, exd=+pg.bonus.danni||0;
   const out=list.map(a=>{
     const pg_=pg._paG||0, melee=!a.ranged;
-    const tx=B+am+(T?T.txc:0)+ex-(a.sec?5:0)+(opts.human?(opts.szM||0):0)-(melee?pg_:0);
+    const tx=B+am+(T?T.txc:0)+ex-(a.sec?5:0)+(opts.human?(opts.szM||0):0)-(melee?pg_:0)+(sameAtt(TT.af,a)?1:0);
     let dmg=null, detail=[];
     const paD=(pg_&&melee&&!a.touch&&!a.noroll&&a.dice)?(a.sec?pg_:a.str===1.5?3*pg_:2*pg_):0;
     if(a.dice){
@@ -555,7 +654,7 @@ function sizeVal(list,size){const e=(list||[]).find(x=>x.sizes&&x.sizes.includes
 
 /* ------------------------------------------------------------ calcolo scheda */
 function computeSheet(pg,ref){
-  pg=withBuffs(pg);const TL=totL(pg);
+  pg=withBuffs(withTal(pg));const TL=totL(pg);
   const L=pg.livello, cls=pg.classe, human=ref.kind==="naturale";
   const f=human?null:FORME.find(x=>x.nome===ref.nome);
   const size=human?pg.taglia:ref.taglia;
@@ -640,7 +739,8 @@ function computeSheet(pg,ref){
   if(has(8))skills.push("Nuotatore: Nuotare +8");
   // attacchi
   let routines=[],atkNotes=[];
-  if(human){
+  if(human&&cls==="druido"){routines=[];atkNotes=[]}
+  else if(human){
     const arb=pg.archetipo==="arboreo";
     const cri=pg.archetipo==="crisalide";
     const nm=arb?"Schianti":cri?"Chele":"Artigli";
@@ -683,6 +783,7 @@ function computeSheet(pg,ref){
     if(a.dice){const sp=strDmg(For,a.str),sz=a.str?T.dsin:0,ex2=a.str?(+pg.bonus.danni||0):0,tot=sp+sz+ex2+paD;
       dmg=a.dice+(tot?sg(tot).replace("−","-"):"");detail=a.str?[`${a.str===1.5?"1½":""}For ${sg(sp)}`,`Dan. Sin. ${sg(sz)}`]:["nessun modificatore di Forza"]}
     return {...a,tx,dmg,detail,tags:[]}});
+  if(human){const W=armiNat(pg,B,For,Des,szM,enl);if(W.mel.length)routines.push(W.mel);dist.push(...W.dist)}
   // nexus: onda energetica e attacco energetico
   let energ=null;
   if(cls==="morfico"&&pg.archetipo==="nexus"){
@@ -717,8 +818,29 @@ function computeSheet(pg,ref){
     if(cls==="druido"&&pg.archetipo==="cantore"&&L<7&&/^(Stritolare|Veleno)/.test(c.nome)){on.on=false;on.note="dal 7° per il cantore"}
     return {...c,on}});
   const magia=(cls==="druido"||pg.archetipo==="nexus"||pg.archetipo==="jotun")?(L>=8&&!human?"Attacchi naturali magici (dall'8° livello)":null):`Attacchi naturali: ${morphProps(L).join(", ")}`;
+  // abilità
+  const FB=human?{r:{},cond:[]}:formBon(f.bonus,size);
+  const spd={};spParts.forEach(x=>{if(x.name&&x.v)spd[x.name]=1});
+  const pen=(armorOn?Math.abs(+pg.arm.pen||0):0)+(shieldOn?Math.abs(+pg.ca.scuPen||0):0);
+  const tal=talOf(pg), ab=pg.abil||{};
+  const szSk=T?{Furtività:T.furt||0,Volare:T.volo||0}:(hSz==="Piccola"?{Furtività:4,Volare:2}:hSz==="Grande"?{Furtività:-4,Volare:-2}:{});
+  const carD={For:dM.For||0,Des:dM.Des||0};
+  const abil=ABIL.map(([nome,car,tr,acp])=>{const a=ab[nome]||{};const g=+a.g||0;const isCls=skIsCls(pg,nome);
+    const parts=[];let tot=0;const add=(v,t)=>{if(v){tot+=v;parts.push(`${t} ${sg(v)}`)}};
+    add(g,"gradi");if(isCls&&g>0)add(3,"di classe");
+    add(mod(E(car))+(carD[car]||0),car);
+    let rz=FB.r[nome]||0;if(spd[nome]&&rz<8){rz=8;add(8,"velocità di "+nome)}else add(rz,"razziale della forma");
+    add(szSk[nome]||0,"taglia");
+    if(nome==="Furtività"&&has(36))add(4,"Mimetismo");
+    if(nome==="Percezione"&&has(5))add(3,"Vigilanza");
+    if(a.af)add(g>=10?6:3,"Abilità focalizzata");
+    TAL_ABIL.forEach(([k,n,sk])=>{if(tal[k]&&(sk.includes(nome)||(/^Professione/.test(nome)&&sk.includes("Professione (cerusico)")&&/cerusico/i.test(a.nome||""))))add(g>=10?4:2,n)});
+    if(acp&&pen)add(-pen*acp,acp===2?"armatura (doppia)":"armatura");
+    add(+a.v||0,"varie");
+    return {nome,label:skLabel(nome,a),car,tot,parts,cls:isCls,g,usable:!tr||g>0}});
+  const inizF=FB.r.Iniziativa||0;
   CUR_ENL=false;
-  return {paG:pg._paG||0,TL,pfTemp:(pg._tmpPF||0)+(pg._buffPF||0),buffOn:pg._buffOn||[],enl,hSz,soffio,difese,tiaRes,dM,Des,f,size,T,human,CA,touch,flat,caCalc,BMC,DMC,TS,iniz,pfExtra,pfNote,dist,energ,speed:speedStr(spParts),sensi,skills,routines,atkNotes,furia,caps,magia,
+  return {abil,skCond:FB.cond,pfMax:pfBase(pg)+pfExtra,inizF,paG:pg._paG||0,TL,pfTemp:(pg._tmpPF||0)+(pg._buffPF||0),buffOn:pg._buffOn||[],enl,hSz,soffio,difese,tiaRes,dM,Des,f,size,T,human,CA,touch,flat,caCalc,BMC,DMC,TS,iniz:iniz+inizF,pfExtra,pfNote,dist,energ,speed:speedStr(spParts),sensi,skills,routines,atkNotes,furia,caps,magia,
     aspAct,P,evos,For,Des,Cos,B,
     spazio:human?(enl?(hSz==='Grande'?'3 m':'1,5 m'):null):f.attacchi[size].spazio,portata:human?(enl?(hSz==='Grande'?'3 m':'1,5 m'):null):f.attacchi[size].portata};
 }
@@ -740,7 +862,7 @@ const STORE_KEY="formeSelvatiche.v1";
 function blankPG(cls){return {id:"pg"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:cls==="druido"?"Nuovo druido":"Nuovo morfico",classe:cls,archetipo:"",livello:4,taglia:"Media",
   car:{For:10,Des:10,Cos:10,Int:10,Sag:10,Car:10},itemPot:{For:0,Des:0,Cos:0},pf:"",vel:9,
   arm:{bonus:0,selvatica:false,maxDes:"",scudoSelv:false},ca:{scudo:0,dev:0,sch:0,nat:0,altro:0},bonus:{tsTem:0,tsRif:0,tsVol:0,txc:0,danni:0,iniz:0},
-  morfico:{aspetti:[],minori:[],evoluzioni:[]},vista:null}}
+  morfico:{aspetti:[],minori:[],evoluzioni:[]},vista:null,pfDadi:"",pfAltri:"",tal:{},abil:{},armi:[],stato:{}}}
 function examples(){
   const d=blankPG("druido");Object.assign(d,{id:"es-druido",nome:"Esempio",livello:8,car:{For:12,Des:14,Cos:14,Int:10,Sag:18,Car:8},pf:62,
     arm:{bonus:5,selvatica:true,maxDes:3},ca:{dev:1,sch:0,nat:1,altro:0},bonus:{tsTem:1,tsRif:1,tsVol:1,txc:0,danni:0,iniz:0},vista:{kind:"animale",nome:"Orso",taglia:"Grande"}});
@@ -778,7 +900,8 @@ let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify({chars:STATE.chars,cur:STATE.cur,tab:STATE.tab,v2:true,v3:true,v4:true,v5:true,v6:true}))}catch(e){}},250)}
 function migrate(c){c.bonus=c.bonus||{};if(c.bonus.ts!=null){["tsTem","tsRif","tsVol"].forEach(k=>{if(c.bonus[k]==null)c.bonus[k]=c.bonus.ts});delete c.bonus.ts}
   ["tsTem","tsRif","tsVol"].forEach(k=>{if(c.bonus[k]==null)c.bonus[k]=0});
-  c.ca=c.ca||{};if(c.ca.scudo==null)c.ca.scudo=0;c.arm=c.arm||{};if(c.arm.scudoSelv==null)c.arm.scudoSelv=false;return c}
+  c.ca=c.ca||{};if(c.ca.scudo==null)c.ca.scudo=0;c.arm=c.arm||{};if(c.arm.scudoSelv==null)c.arm.scudoSelv=false;
+  c.tal=c.tal||{};c.abil=c.abil||{};c.armi=c.armi||[];c.stato=c.stato||{};if(c.pfDadi==null)c.pfDadi="";return c}
 const heroTS=L=>(L>=8)+(L>=12)+(L>=16)+(L>=20);
 const heroCA=L=>L>=10?L-9:0;
 const pg=()=>STATE.chars.find(c=>c.id===STATE.cur)||STATE.chars[0];
@@ -856,10 +979,12 @@ function renderPG(){
       ${num("ca-sch","Schivare",p.ca.sch)}
       ${num("ca-nat","Armatura naturale da oggetti",p.ca.nat)}
       ${num("ca-alt","Altri bonus CA",p.ca.altro,"",true)}
+      ${num("a-pen","Penalità armatura",p.arm.pen,'min="0" placeholder="0"')}
+      ${num("ca-spen","Penalità scudo",p.ca.scuPen,'min="0" placeholder="0"')}
     </div>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="a-selv"${p.arm.selvatica?" checked":""}> Armatura con la qualità <b>selvatica</b></label>
     <label class="check" style="margin-top:6px"><input type="checkbox" id="s-selv"${p.arm.scudoSelv?" checked":""}> Scudo con la qualità <b>selvatica</b></label>
-    <p class="hint">Con la qualità selvatica il bonus d'armatura o di scudo resta attivo anche in forma. Senza, si fonde nel corpo e non conta.${p.classe==="morfico"?" Istinto difensivo si dimezza quando indossi un'armatura o impugni uno scudo.":""}</p>
+    <p class="hint">Con la qualità selvatica il bonus d'armatura o di scudo resta attivo anche in forma. Senza, si fonde nel corpo e non conta (e nemmeno la sua penalità alle abilità).${p.classe==="morfico"?" Istinto difensivo si dimezza quando indossi un'armatura o impugni uno scudo.":""}</p>
   </div>
   ${(p.classe==="morfico"&&p.archetipo==="jotun")||(p.classe==="druido"&&p.archetipo==="montagne")?`<div class="box"><h2>Arma impugnata</h2>
     <p class="hint">Usata in forma di gigante${p.archetipo==="jotun"?" e in forma naturale":""}: l'equipaggiamento cresce con te. Dado di danno per la tua taglia normale; l'app lo adatta alla taglia della forma.</p>
@@ -882,7 +1007,9 @@ function renderPG(){
   <div class="box">
     <h2>Altri valori</h2>
     <div class="grid">
-      ${num("f-pf","PF totali (Ferita + Fatica)",p.pf)}
+      ${num("f-pfd","Somma dei tiri dei DV",p.pfDadi,'placeholder="es. 38"')}
+      ${num("f-pfa","PF extra",p.pfAltri)}
+      ${num("f-pf","PF totali a mano",p.pf,usaDadi(p)?'disabled placeholder="dai tiri"':"")}
       ${num("f-pft","PF temporanei",p.pfTemp)}
       <div class="field"><label for="f-pftm">PF temporanei sono</label><select id="f-pftm"><option value="0"${p.pfTempDV?"":" selected"}>fissi</option><option value="1"${p.pfTempDV?" selected":""}>per Dado Vita</option></select></div>
       ${num("b-tem","Bonus Tempra",p.bonus.tsTem,"",true)}
@@ -891,9 +1018,14 @@ function renderPG(){
       ${num("b-txc","Bonus al TxC",p.bonus.txc,"",true)}
       ${num("b-dan","Bonus ai danni",p.bonus.danni,"",true)}
       ${num("b-ini","Altri bonus Iniziativa",p.bonus.iniz,"",true)}
-      ${p.classe==="morfico"?num("f-vel","Velocità base (m)",p.vel,'step="1.5"'):""}
+      ${num("f-vel","Velocità base (m)",p.vel,'step="1.5"')}
+      ${num("f-ptx","Punti abilità di altre classi",p.puntiExtra)}
     </div>
+    <p class="hint" style="margin-top:8px" id="pf-hint">${pfHint(p)}</p>
   </div>
+  ${armiBox(p)}
+  ${talBox(p)}
+  ${abilBox(p)}
   <div class="box">
     <h2>Salvataggio</h2>
     <p class="hint">Ogni modifica si salva da sola su questo dispositivo. Per spostare un personaggio su un altro telefono copia il codice e incollalo lì.</p>
@@ -903,6 +1035,46 @@ function renderPG(){
   </div>`;
   bindPG();
 }
+function pfHint(p){if(!usaDadi(p))return "Inserisci la somma dei tiri dei Dadi Vita (il 1° livello al massimo): l'app aggiunge Cos, Robustezza e i PF extra. Oppure scrivi il totale a mano.";
+  const TL=totL(p),c=mod(+p.car.Cos||10),r=robPF(p),x=+p.pfAltri||0,t=pfBase(p);
+  return `PF in forma naturale: <b>${t}</b> = tiri ${+p.pfDadi||0} + Cos ${sg(c*TL)} (${sg(c)} × ${TL} DV)${r?` + Robustezza ${sg(r)}`:""}${x?` + extra ${sg(x)}`:""} → Ferita <b>${Math.ceil(t/2)}</b> · Fatica <b>${Math.floor(t/2)}</b>.`}
+function armiBox(p){const A=p.armi||[];
+  return `<div class="box"><h2>Armi in forma naturale</h2>
+    <p class="hint">Armi impugnate quando non sei trasformato: l'app calcola tiri per colpire e danni. In forma selvatica si fondono nel corpo.</p>
+    ${A.map((w,i)=>`<div class="mrow" style="border-top:1px solid var(--line,#ccc);padding-top:8px;margin-top:8px"><div class="grid">
+      <div class="field"><label for="w${i}-nome">Arma</label><input type="text" id="w${i}-nome" data-w="${i}" data-k="nome" value="${esc(w.nome||"")}" placeholder="es. scimitarra"></div>
+      <div class="field"><label for="w${i}-dado">Dado di danno</label><input type="text" id="w${i}-dado" data-w="${i}" data-k="dado" value="${esc(w.dado||"")}" placeholder="es. 1d6"></div>
+      <div class="field"><label for="w${i}-crit">Critico</label><input type="text" id="w${i}-crit" data-w="${i}" data-k="crit" value="${esc(w.crit||"")}" placeholder="es. 18-20/×2"></div>
+      <div class="field"><label for="w${i}-pot">Potenziamento</label><input type="number" inputmode="numeric" id="w${i}-pot" data-w="${i}" data-k="pot" value="${w.pot??""}"></div>
+      <div class="field"><label for="w${i}-tipo">Uso</label><select id="w${i}-tipo" data-w="${i}" data-k="tipo">${[["mischia","mischia, una mano"],["due","mischia, due mani"],["distanza","a distanza"]].map(([v,l])=>`<option value="${v}"${(w.tipo||"mischia")===v?" selected":""}>${l}</option>`).join("")}</select></div>
+    </div><button type="button" class="btn" data-wdel="${i}" style="margin-top:6px">Rimuovi arma</button></div>`).join("")}
+    ${A.length<4?`<button type="button" class="btn" id="w-add" style="margin-top:10px">+ Aggiungi arma</button>`:""}</div>`}
+function talBox(p){const t=talOf(p);
+  return `<div class="box"><h2>Talenti</h2>
+    <p class="hint">Quelli spuntati entrano nei calcoli della scheda (nomi del Vol. 5). Abilità focalizzata si spunta nella tabella delle abilità (colonna AF).</p>
+    <div class="tlist">${TAL_FISSI.map(([k,n,d])=>`<label class="check"><input type="checkbox" data-tal="${k}"${t[k]?" checked":""}><span><b>${n}</b> <span class="muted">${d}</span></span></label>`).join("")}
+    ${TAL_ABIL.map(([k,n,sk])=>`<label class="check"><input type="checkbox" data-tal="${k}"${t[k]?" checked":""}><span><b>${n}</b> <span class="muted">+2 ${sk.join(" e ")} (+4 con 10 gradi)</span></span></label>`).join("")}</div>
+    <div class="grid" style="margin-top:10px">
+      <div class="field"><label for="t-af">Arma focalizzata</label><input type="text" id="t-af" list="dl-att" value="${esc(t.af||"")}" placeholder="es. Morso"></div>
+      <div class="field"><label for="t-anm">Attacco naturale migliorato</label><input type="text" id="t-anm" list="dl-att" value="${esc(t.anm||"")}" placeholder="es. Artigli"></div>
+    </div>
+    <datalist id="dl-att">${attNames().concat((p.armi||[]).map(w=>w.nome).filter(Boolean)).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    <p class="hint" style="margin-top:6px">Arma focalizzata: +1 al TxC con l'attacco o l'arma indicati. Attacco naturale migliorato: il dado di quell'attacco naturale sale di un passo.</p>
+    <div class="field" style="margin-top:10px"><label for="t-altri">Altri talenti</label><textarea id="t-altri" class="plain" placeholder="Un talento per riga">${esc(p.talAltri||"")}</textarea></div></div>`}
+function ptsTxt(p){const P=skillPts(p);
+  return `Punti abilità: normali <b class="${P.nUsed>P.n?"bad":""}">${P.nUsed}/${P.n}</b> · background <b>${P.bgUsed}/${P.b}</b>${P.over.length?` · <span class="bad">gradi oltre il massimo (${P.TL}): ${esc(P.over.join(", "))}</span>`:""}`}
+function abilBox(p){const ab=p.abil||{};
+  return `<div class="box"><h2>Abilità</h2>
+    <p class="hint">Gradi, abilità di classe (Cl, +3 con almeno 1 grado), Abilità focalizzata (AF) e bonus vari (oggetti, razza). Il totale per ogni forma è nella scheda.</p>
+    <p class="hint" style="margin-top:6px" id="sk-pts">${ptsTxt(p)}</p>
+    <div class="skhead"><span>Abilità</span><span>Cl</span><span>Gradi</span><span>AF</span><span>Varie</span></div>
+    ${ABIL.map(([nome,car,tr,,bg])=>{const a=ab[nome]||{};const pr=/^Professione/.test(nome);
+      return `<div class="skrow"><span class="skn">${pr?`<input type="text" data-sk="${esc(nome)}" data-k="nome" value="${esc(a.nome||"")}" placeholder="${nome==="Professione"?"Professione (di classe)":"Seconda professione"}" aria-label="${esc(nome)}">`:esc(nome)}<small> ${car}${tr?" · solo add.":""}${bg?" · bg":""}</small></span>
+      <input type="checkbox" data-skc="${esc(nome)}"${skIsCls(p,nome)?" checked":""} aria-label="${esc(nome)} di classe">
+      <input type="number" inputmode="numeric" min="0" data-sk="${esc(nome)}" data-k="g" value="${a.g||""}" aria-label="Gradi in ${esc(nome)}">
+      <input type="checkbox" data-skaf="${esc(nome)}"${a.af?" checked":""} aria-label="Abilità focalizzata: ${esc(nome)}">
+      <input type="number" inputmode="numeric" data-sk="${esc(nome)}" data-k="v" value="${a.v||""}" aria-label="Bonus vari a ${esc(nome)}"></div>`}).join("")}
+  </div>`}
 function setv(path,val){const p=pg();const k=path.split(".");let o=p;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val;save()}
 function bindPG(){
   const p=pg();
@@ -917,10 +1089,23 @@ function bindPG(){
     renderAll()});
   on("f-tg","change",e=>{setv("taglia",e.target.value);renderAll()});
   on("f-aff","change",e=>{setv("affinita",e.target.value);renderSoft()});
-  CARS.forEach(k=>on("c-"+k,"input",e=>{setv("car."+k,+e.target.value||0);$("m-"+k).textContent=sg(mod(+e.target.value||0));renderSoft()}));
+  CARS.forEach(k=>on("c-"+k,"input",e=>{setv("car."+k,+e.target.value||0);$("m-"+k).textContent=sg(mod(+e.target.value||0));renderSoft();pgLive()}));
   ["For","Des","Cos"].forEach(k=>on("ip-"+k,"input",e=>{setv("itemPot."+k,+e.target.value||0);renderSoft()}));
-  const map={"a-bon":"arm.bonus","ca-dev":"ca.dev","ca-sch":"ca.sch","ca-nat":"ca.nat","ca-alt":"ca.altro","f-pf":"pf","f-pft":"pfTemp","b-tem":"bonus.tsTem","b-rif":"bonus.tsRif","b-vol":"bonus.tsVol","ca-scu":"ca.scudo","b-txc":"bonus.txc","b-dan":"bonus.danni","b-ini":"bonus.iniz","f-vel":"vel"};
-  for(const id in map)on(id,"input",e=>{setv(map[id],e.target.value===""?"":+e.target.value);renderSoft()});
+  const map={"f-pfd":"pfDadi","f-pfa":"pfAltri","a-pen":"arm.pen","ca-spen":"ca.scuPen","f-ptx":"puntiExtra","a-bon":"arm.bonus","ca-dev":"ca.dev","ca-sch":"ca.sch","ca-nat":"ca.nat","ca-alt":"ca.altro","f-pf":"pf","f-pft":"pfTemp","b-tem":"bonus.tsTem","b-rif":"bonus.tsRif","b-vol":"bonus.tsVol","ca-scu":"ca.scudo","b-txc":"bonus.txc","b-dan":"bonus.danni","b-ini":"bonus.iniz","f-vel":"vel"};
+  for(const id in map)on(id,"input",e=>{setv(map[id],e.target.value===""?"":+e.target.value);renderSoft();pgLive()});
+  on("f-pfd","change",()=>renderPG());
+  p.tal=p.tal||{};p.abil=p.abil||{};p.armi=p.armi||[];
+  const P=$("p-pg");
+  P.querySelectorAll("[data-tal]").forEach(el=>el.addEventListener("change",()=>{p.tal[el.dataset.tal]=el.checked;save();renderSoft();pgLive()}));
+  [["t-af","af"],["t-anm","anm"]].forEach(([id,k])=>on(id,"input",e=>{p.tal[k]=e.target.value.trim();save();renderSoft()}));
+  on("t-altri","input",e=>{p.talAltri=e.target.value;save();renderSoft()});
+  const sk=n=>p.abil[n]=p.abil[n]||{};
+  P.querySelectorAll("[data-sk]").forEach(el=>el.addEventListener("input",()=>{const k=el.dataset.k;sk(el.dataset.sk)[k]=k==="nome"?el.value:(el.value===""?"":+el.value);save();renderSoft();pgLive()}));
+  P.querySelectorAll("[data-skc]").forEach(el=>el.addEventListener("change",()=>{sk(el.dataset.skc).cls=el.checked;save();renderSoft()}));
+  P.querySelectorAll("[data-skaf]").forEach(el=>el.addEventListener("change",()=>{sk(el.dataset.skaf).af=el.checked;save();renderSoft()}));
+  on("w-add","click",()=>{p.armi.push({nome:"",dado:"",tipo:"mischia"});save();renderPG();renderSoft()});
+  P.querySelectorAll("[data-wdel]").forEach(el=>el.addEventListener("click",()=>{p.armi.splice(+el.dataset.wdel,1);save();renderPG();renderSoft()}));
+  P.querySelectorAll("[data-w]").forEach(el=>el.addEventListener(el.tagName==="SELECT"?"change":"input",()=>{const w=p.armi[+el.dataset.w],k=el.dataset.k;w[k]=k==="pot"?(el.value===""?"":+el.value):el.value;save();renderSoft()}));
   on("a-max","input",e=>{setv("arm.maxDes",e.target.value===""?"":+e.target.value);renderSoft()});
   on("a-selv","change",e=>{setv("arm.selvatica",e.target.checked);renderSoft()});
   on("f-foc","change",e=>{setv("fFoc",e.target.checked);renderAll()});
@@ -956,6 +1141,7 @@ function bindPG(){
   on("del-yes","click",()=>{STATE.chars=STATE.chars.filter(c=>c.id!==p.id);if(!STATE.chars.length)STATE.chars=[blankPG(p.classe)];STATE.cur=STATE.chars[0].id;save();renderAll()});
 }
 function renderSoft(){renderTop();renderForme();renderScheda()}
+function pgLive(){const p=pg(),a=$("sk-pts"),b=$("pf-hint");if(a)a.innerHTML=ptsTxt(p);if(b)b.innerHTML=pfHint(p)}
 
 function renderMorf(){
   const p=pg(); if(p.classe!=="morfico"){$("p-morf").innerHTML="";return}
@@ -1062,10 +1248,9 @@ function renderForme(){
   if(p.classe==="druido"&&p.archetipo==="cantore") html+=`<div class="warnbox">Il cantore degli alberi si trasforma solo in creature vegetali, ma prima del normale: Piccola e Media dal 4°, Grande dall'8°, Enorme dal 12°.</div>`;
   if(p.classe==="druido"&&p.archetipo==="montagne") html+=`<div class="warnbox">Il druido delle montagne non può trasformarsi in parassiti, ma dal 12° assume i giganti Grandi e dal 16° gli Enormi.</div>`;
   if(p.classe==="druido"&&p.archetipo==="elementalista") html+=`<div class="warnbox">Il druido elementalista non può trasformarsi in creature vegetali, ma assume gli elementali prima (Piccola e Media dall'8°, Grande dal 10°, Enorme dal 12°) e aggiunge danni della sua affinità.${p.livello>=13?" Dal 13° la forma di elementale non consuma usi.":""}</div>`;
-  if(p.classe==="morfico"){
-    const sel=v.kind==="naturale";
-    html+=`<div class="frow nat"><div class="fn">Forma naturale</div><div class="sp">Armi morfiche, forme minori ed evoluzioni senza trasformarsi</div><div class="chips"><button type="button" class="chip${sel?" sel":""}" data-nat="1">Apri la scheda</button></div></div>`;
-    if(!p.morfico.aspetti.length) html+=`<div class="warnbox">Scegli almeno un aspetto nella scheda «Aspetti ed evoluzioni»: le forme maggiori sono gli animali dei tuoi aspetti.</div>`;
+  {const sel=v.kind==="naturale";
+    html+=`<div class="frow nat"><div class="fn">Forma naturale</div><div class="sp">${p.classe==="morfico"?"Armi morfiche, forme minori ed evoluzioni senza trasformarsi":"Armi impugnate e incantesimi, senza trasformarsi"}</div><div class="chips"><button type="button" class="chip${sel?" sel":""}" data-nat="1">Apri la scheda</button></div></div>`;
+    if(p.classe==="morfico"&&!p.morfico.aspetti.length) html+=`<div class="warnbox">Scegli almeno un aspetto nella scheda «Aspetti ed evoluzioni»: le forme maggiori sono gli animali dei tuoi aspetti.</div>`;
   }
   const all=formsFor(p), druid=p.classe==="druido";
   const sizesOf=f=>SIZES.filter(s=>access(p,f,s));
@@ -1126,19 +1311,79 @@ function renderForme(){
   const nb=$("p-forme").querySelector("[data-nat]");if(nb)nb.addEventListener("click",()=>{p.vista={kind:"naturale"};save();STATE.tab="scheda";renderTabs();renderForme();renderScheda();window.scrollTo({top:0})});
 }
 
+function vistaSeg(p,nat){const u=p.ultimaForma;
+  return `<div class="seg sm vseg" role="group" aria-label="Forma mostrata"><button type="button" data-vk="nat" aria-pressed="${nat}">Non trasformato</button><button type="button" data-vk="forma" aria-pressed="${!nat}"${u?"":" disabled"}>${u?esc(u.nome)+" · "+esc(u.taglia):"Nessuna forma ancora"}</button></div>`}
+function statoBox(p,R,PS){const s=p.stato||{},U=usiForma(p),TL=R.TL,rifLeft=Math.max(0,TL-(+s.rif||0));
+  const dv=p.classe==="druido"?"d8":"d10";
+  return `<div class="box stato"><h2>In gioco</h2>
+    ${R.pfMax>0?`<div class="pfbars">
+      <div><span class="k">Fatica</span><div class="bar"><i style="width:${PS.faM?Math.round(100*PS.fa/PS.faM):0}%"></i></div><b class="num">${PS.fa}/${PS.faM}</b></div>
+      <div><span class="k">Ferita</span><div class="bar fer"><i style="width:${PS.feM?Math.round(100*PS.fe/PS.feM):0}%"></i></div><b class="num">${PS.fe}/${PS.feM}</b></div>
+      ${R.pfTemp?`<div><span class="k">Temporanei</span><div class="bar tmp"><i style="width:${Math.round(100*PS.tmp/R.pfTemp)}%"></i></div><b class="num">${PS.tmp}/${R.pfTemp}</b></div>`:""}
+    </div>
+    ${PS.fe===0&&(+s.fer||0)>0?`<div class="warnbox">Punti Ferita esauriti${PS.over?` (${PS.over} danni oltre)`:""}: si applicano le Ferite gravi del Vol. 1.</div>`:""}
+    <div class="row" style="margin-top:10px"><input type="number" inputmode="numeric" min="0" id="st-val" placeholder="valore" aria-label="Valore" style="width:90px;flex:0 0 90px">
+      <button class="btn danger" type="button" data-st="danno">Danno</button><button class="btn" type="button" data-st="cura">Cura magica</button><button class="btn" type="button" data-st="rif"${rifLeft?"":" disabled"}>Rifiatare</button></div>
+    <p class="hint" style="margin-top:6px">Il danno toglie prima i temporanei, poi i Punti Fatica, poi i Punti Ferita. La cura magica ridà prima i Ferita, poi i Fatica. Rifiatare: tira un ${dv} della riserva e scrivi il risultato (solo Fatica); dadi rimasti <b>${rifLeft}/${TL}</b>.</p>`
+    :`<p class="hint">Inserisci i Punti Ferita in «Personaggio» per tenerne il conto qui.</p>`}
+    ${U?`<div class="row" style="margin-top:10px;justify-content:space-between"><span><b>${U.nome}</b> · ${U.max==null?"a volontà":`usi <b class="num">${Math.max(0,U.max-(+s.usi||0))}/${U.max}</b>`} · durata ${U.durata}</span>
+      ${U.max==null?"":`<span class="row"><button class="btn" type="button" data-st="usi-">Usa</button><button class="btn" type="button" data-st="usi+" aria-label="Restituisci un uso">↺</button></span>`}</div>`:""}
+    <div class="row" style="margin-top:10px"><button class="btn primary" type="button" data-st="riposo">Riposo di 8 ore</button><button class="btn" type="button" data-st="reset">Azzera tutto</button></div>
+    <p class="hint" style="margin-top:6px">Il riposo ripristina i Punti Fatica, ridà ${TL} Punti Ferita (guarigione naturale), la riserva di Rifiatare, gli usi e gli slot del giorno.</p>
+  </div>`}
+function bindStato(p,R){const el=$("p-scheda");p.stato=p.stato||{};const s=p.stato;
+  el.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.st,vi=$("st-val"),x=Math.max(0,Math.floor(+(vi&&vi.value)||0));const PS=pfStato(p,R);
+    if(k==="danno"){if(!x)return;let d=x;const t=Math.min(d,PS.tmp);s.tmp=(+s.tmp||0)+t;d-=t;const f=Math.min(d,PS.fa);s.fat=(+s.fat||0)+f;d-=f;s.fer=(+s.fer||0)+d}
+    else if(k==="cura"){if(!x)return;let c=x;const h=Math.min(c,+s.fer||0);s.fer=(+s.fer||0)-h;c-=h;s.fat=Math.max(0,(+s.fat||0)-c)}
+    else if(k==="rif"){if(!x)return;s.fat=Math.max(0,(+s.fat||0)-x);s.rif=(+s.rif||0)+1}
+    else if(k==="usi-"){s.usi=(+s.usi||0)+1}
+    else if(k==="usi+"){s.usi=Math.max(0,(+s.usi||0)-1)}
+    else if(k==="riposo"){s.fat=0;s.fer=Math.max(0,(+s.fer||0)-R.TL);s.tmp=0;s.rif=0;s.usi=0;s.slot=[];s.sup=0}
+    else if(k==="reset"){p.stato={}}
+    save();renderScheda()}));
+  el.querySelectorAll("[data-slot]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.slot,d=+b.dataset.d;s.slot=s.slot||[];s.slot[i]=Math.max(0,(+s.slot[i]||0)+d);save();renderScheda()}));
+  el.querySelectorAll("[data-sup]").forEach(b=>b.addEventListener("click",()=>{s.sup=Math.max(0,(+s.sup||0)+(+b.dataset.sup));save();renderScheda()}));
+}
+function abilScheda(p,R){const P=skillPts(p);
+  return `<div class="box"><h2>Abilità <span class="cnt">${P.nUsed+P.bgUsed} gradi spesi</span></h2>
+    <div class="sk">${R.abil.map(a=>`<details class="skr${a.usable?"":" un"}"><summary><span>${esc(a.label)}${a.cls?'<span class="cl">cl</span>':""}</span><b class="num">${a.usable?sg(a.tot):"—"}</b></summary><div class="hint">${a.usable?esc(a.parts.join(", ")||"nessun modificatore"):"solo con addestramento: serve almeno 1 grado"}</div></details>`).join("")}</div>
+    ${R.skCond.length?`<p class="hint" style="margin-top:8px"><b>Situazionali della forma:</b> ${esc(R.skCond.join("; "))}.</p>`:""}
+    ${R.skills.length?`<p class="hint" style="margin-top:6px">${R.skills.map(esc).join("<br>")}</p>`:""}
+    <p class="hint" style="margin-top:6px">Tocca un'abilità per vedere il calcolo. Velocità di Scalare, Nuotare o Volare: +8 (non si somma al bonus razziale della forma).</p>
+  </div>`}
+function incBox(p,R){if(p.classe!=="druido")return "";const L=p.livello,sM=mod(+p.car.Sag||10),s=p.stato||{},sl=s.slot||[];
+  const rows=INC_GIO[L-1].map((g,i)=>{if(g==="")return "";const base=+g,bon=i>0&&sM>=i?1+Math.floor((sM-i)/4):0,tot=base+bon,used=+sl[i]||0;
+    return `<tr><td>${i===0?"0":i+"°"}</td><td>${INC_CON[L-1][i]||"—"}</td><td>${base}${bon?` + ${bon}`:""}</td><td class="num"><b>${Math.max(0,tot-used)}</b>/${tot}</td><td>${10+i+sM}</td>
+      <td class="slb">${i===0?"":`<button type="button" class="mini" data-slot="${i}" data-d="1" aria-label="Usa uno slot di ${i}° livello">−</button><button type="button" class="mini" data-slot="${i}" data-d="-1" aria-label="Restituisci uno slot di ${i}° livello">+</button>`}</td></tr>`}).join("");
+  const supMax=Math.max(1,Math.floor(sM/2)),sup=Math.max(0,supMax-(+s.sup||0));
+  return `<div class="box"><h2>Incantesimi</h2>
+    ${!R.human?`<div class="warnbox">In forma selvatica non puoi lanciare incantesimi con componenti verbali o somatiche.</div>`:""}
+    <table class="inc"><thead><tr><th>Liv.</th><th>Conosciuti</th><th>Al giorno</th><th>Rimasti</th><th>CD</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="hint" style="margin-top:6px">CD = 10 + livello dell'incantesimo + Saggezza (${sg(sM)}). Al giorno: tabella del Druido + incantesimi bonus da Saggezza. Ogni giorno scegli metà dei conosciuti (per eccesso) da lanciare; quelli di livello 0 sono a volontà.</p>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="hint">Slot di livello superiore (½ bonus Sag, minimo 1): <b>${sup}/${supMax}</b></span><span class="row"><button class="btn" type="button" data-sup="1">Usa</button><button class="btn" type="button" data-sup="-1" aria-label="Restituisci">↺</button></span></div>
+  </div>`}
+function talScheda(p){const t=talOf(p);const n=TAL_FISSI.concat(TAL_ABIL).filter(([k])=>t[k]).map(x=>x[1]);
+  if(t.af)n.push(`Arma focalizzata (${t.af})`);if(t.anm)n.push(`Attacco naturale migliorato (mostruosi) (${t.anm})`);
+  Object.entries(p.abil||{}).forEach(([k,a])=>{if(a.af)n.push(`Abilità focalizzata (${skLabel(k,a)})`)});
+  if(p.pa)n.push("Attacco poderoso");if(p.fFoc)n.push("Forme focalizzate");if(p.fRap)n.push("Forma selvatica rapida");
+  const altri=(p.talAltri||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!n.length&&!altri.length)return "";
+  return `<div class="box"><h2>Talenti</h2><p class="hint" style="color:var(--ink)">${esc(n.concat(altri).join(" · "))}</p>${n.length?`<p class="hint" style="margin-top:6px">I talenti di Personaggio sono già nei numeri della scheda.</p>`:""}</div>`}
 function renderScheda(){
-  const p=pg(), v=p.vista, el=$("p-scheda");
-  let ok=v&&(v.kind==="naturale"?p.classe==="morfico":(()=>{const f=FORME.find(x=>x.nome===v.nome);if(!f)return false;const a=access(p,f,v.taglia);return a&&a.ok&&formsFor(p).includes(f)})());
-  if(!ok){el.innerHTML=`<div class="box"><h2>Nessuna forma scelta</h2><p class="hint">Apri «Forme» e tocca una taglia per vedere la scheda completa.${v&&v.kind==="animale"?` La forma ${esc(v.nome)} ${esc(v.taglia)} non è disponibile con il livello o le scelte attuali.`:""}</p><div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="go-forme">Vai alle forme</button></div></div>`;
+  const p=pg(), v=p.vista||{kind:"naturale"}, el=$("p-scheda");
+  let ok=v&&(v.kind==="naturale"?true:(()=>{const f=FORME.find(x=>x.nome===v.nome);if(!f)return false;const a=access(p,f,v.taglia);return a&&a.ok&&formsFor(p).includes(f)})());
+  if(!ok){el.innerHTML=`<div class="box"><h2>Nessuna forma scelta</h2><p class="hint">Apri «Forme» e tocca una taglia per vedere la scheda completa.${v&&v.kind==="animale"?` La forma ${esc(v.nome)} ${esc(v.taglia)} non è disponibile con il livello o le scelte attuali.`:""}</p><div class="row" style="margin-top:8px"><button class="btn primary" type="button" id="go-forme">Vai alle forme</button><button class="btn" type="button" id="go-nat">Non trasformato</button></div></div>`;
+    $("go-nat").addEventListener("click",()=>{p.vista={kind:"naturale"};save();renderScheda();renderForme()});
     $("go-forme").addEventListener("click",()=>{STATE.tab="forme";save();renderTabs()});return}
+  if(v.kind==="animale")p.ultimaForma={kind:"animale",nome:v.nome,taglia:v.taglia};
   const R=computeSheet(p,v), f=R.f, L=p.livello, si=shapeInfo(p);
-  const pfBase=+p.pf||0;
+  const pfB=R.pfMax>0, PS=pfStato(p,R);
   const sizeChips=f?`<div class="sizebar">${SIZES.map(s=>{const a=access(p,f,s);if(!a)return"";return a.ok?`<button type="button" class="chip${s===R.size?" sel":""}" data-sz="${s}">${s}</button>`:`<span class="chip locked">${s} · ${a.req}</span>`}).join("")}</div>`:"";
   const aspTxt=R.aspAct.map(aspById);
   el.innerHTML=`
-  <div class="sheethead">${!f&&p.classe==="morfico"&&p.archetipo==="jotun"?`<label class="check" style="margin:0 0 8px"><input type="checkbox" id="j-enl"${p.jEnl?" checked":""}${p.taglia==="Grande"?" disabled":""}> Forma minore manifestata: ingrandito di una taglia (${esc(p.taglia)} → ${esc(SIZES[SIZES.indexOf(p.taglia)+1]||"")})</label>${p.jEnl&&!R.aspAct.length?`<p class="hint" style="margin:0 0 8px">Scegli una forma minore in «Aspetti ed evoluzioni» per applicare l'ingrandimento.</p>`:""}`:""}
+  <div class="sheethead">${vistaSeg(p,!f)}${!f&&p.classe==="morfico"&&p.archetipo==="jotun"?`<label class="check" style="margin:0 0 8px"><input type="checkbox" id="j-enl"${p.jEnl?" checked":""}${p.taglia==="Grande"?" disabled":""}> Forma minore manifestata: ingrandito di una taglia (${esc(p.taglia)} → ${esc(SIZES[SIZES.indexOf(p.taglia)+1]||"")})</label>${p.jEnl&&!R.aspAct.length?`<p class="hint" style="margin:0 0 8px">Scegli una forma minore in «Aspetti ed evoluzioni» per applicare l'ingrandimento.</p>`:""}`:""}
     <h2>${f?esc(f.nome):"Forma naturale"}${f?` <span class="muted" style="font-size:1rem;font-family:var(--sans);font-weight:500">· ${R.size}</span>`:""}</h2>
-    ${f?`<div class="sp">${esc(f.specie.join(" · "))}</div>`:`<div class="sp">${esc(p.nome)} · armi morfiche e forme minori</div>`}
+    ${f?`<div class="sp">${esc(f.specie.join(" · "))}</div>`:`<div class="sp">${esc(p.nome)} · ${p.classe==="morfico"?"armi morfiche e forme minori":"armi impugnate e incantesimi"}</div>`}
     ${sizeChips}
     ${f?`<p class="intro">${rich(f.intro)}</p>`:""}
   </div>
@@ -1146,7 +1391,7 @@ function renderScheda(){
   ${(p.buff||[]).length?`<div class="chips buffs" style="margin:0 0 10px">${p.buff.map((b,i)=>`<button type="button" class="chip${b.on?" sel":""}" data-buff="${i}" aria-pressed="${!!b.on}">${b.on?"✓ ":""}${esc(b.nome||"Bonus")}</button>`).join("")}</div>`:""}
   <div class="stats">
     <div class="stat"><div class="k">CA</div><div class="v">${R.CA}</div><div class="s">contatto ${R.touch} · ${(f&&f.nome==="Etere")||R.aspAct.includes(312)?"Sempre pronto: mai colto alla sprovvista":"sprovvista "+R.flat}</div></div>
-    <div class="stat"><div class="k">Punti Ferita · Fatica</div><div class="v">${pfBase?`${Math.ceil((pfBase+R.pfExtra)/2)} · ${Math.floor((pfBase+R.pfExtra)/2)}`:"—"}</div><div class="s">${pfBase?`totale ${pfBase+R.pfExtra}${R.pfExtra?" ("+esc(R.pfNote)+")":" (invariati)"}`:"inseriscili in Personaggio"}${R.pfTemp?` · <b>temporanei +${R.pfTemp}</b>`:""}</div></div>
+    <div class="stat"><div class="k">Punti Ferita · Fatica</div><div class="v">${pfB?`${PS.fe} · ${PS.fa}`:"—"}</div><div class="s">${pfB?`massimo ${PS.feM} · ${PS.faM}${R.pfExtra?" ("+esc(R.pfNote)+")":""}`:"inseriscili in Personaggio"}${R.pfTemp?` · <b>temporanei ${PS.tmp}/${R.pfTemp}</b>`:""}</div></div>
     <div class="stat"><div class="k">Iniziativa</div><div class="v">${sg(R.iniz)}</div><div class="s">BAB ${sg(R.B)}${R.dM.Des?` · Des forma ${sg(R.dM.Des)}`:""}</div></div>
     <div class="stat"><div class="k">BMC · DMC</div><div class="v">${sg(R.BMC)} · ${R.DMC}</div><div class="s">manovre</div></div>
   </div>
@@ -1156,7 +1401,9 @@ function renderScheda(){
     <div class="stat"><div class="k">Riflessi</div><div class="v">${sg(R.TS.rif)}</div></div>
     <div class="stat"><div class="k">Volontà</div><div class="v">${sg(R.TS.vol)}</div></div>
   </div>
+  ${statoBox(p,R,PS)}
   <div class="box"><h2>Attacchi</h2><div class="atk">
+    ${!R.routines.flat().length&&!R.dist.length?`<p class="hint">Nessun attacco: aggiungi le armi in «Personaggio», riquadro «Armi in forma naturale».</p>`:""}
     ${R.routines.map((r,i)=>(R.routines.length>1?`<div class="opt">Opzione ${String.fromCharCode(65+i)}</div>`:"")+r.map(atkHtml).join("")).join("")}
     ${R.dist.length?`<div class="opt">A distanza</div>`+R.dist.map(atkHtml).join(""):""}
     ${R.soffio?`<div class="opt">Soffio</div><div class="aline"><b>Soffio</b> ${esc(R.soffio.forma.toLowerCase())} di ${esc(R.soffio.area)}: ${R.soffio.n}${R.soffio.dado} di ${esc(R.soffio.energia)}, Riflessi CD ${R.soffio.cd} dimezza <span class="muted">(azione standard · ${esc(R.soffio.usi)}${R.soffio.fonte?` · aspetto ${esc(R.soffio.fonte)}`:""})</span></div>`:""}
@@ -1171,8 +1418,10 @@ function renderScheda(){
     <dt>Velocità</dt><dd>${esc(R.speed)}</dd>
     ${R.spazio?`<dt>Spazio</dt><dd>${esc(R.spazio)}</dd><dt>Portata</dt><dd>${esc(R.portata)}</dd>`:""}
     <dt>Sensi</dt><dd>${R.sensi.length?esc(R.sensi.join("; ")):"quelli del personaggio"}</dd>
-    <dt>Abilità</dt><dd>${R.skills.length?R.skills.map(esc).join("<br>"):"nessun modificatore"}</dd>
   </dl>${f&&((f.tratti&&f.tratti.length)||R.difese)?`<p class="hint" style="margin-top:8px"><b>Difese e tratti:</b> ${rich([R.difese].concat(f.tratti||[]).filter(Boolean).join("; "))}</p>`:""}${R.tiaRes?`<p class="hint" style="margin-top:6px">${esc(R.tiaRes)}</p>`:""}${f&&f.vol==="giganti"?`<p class="hint" style="margin-top:6px">Tratti dei giganti: 2 Schianti primari o arma impugnata (mai entrambi nello stesso round); le capacità si attivano con Schianto, arma o roccia lanciata. Nessuna forma di gigante vola. Nuotare e Scalare danno +8 alle prove.${R.size==="Mastodontica"?" A taglia Mastodontica è attivo il Dominio.":""}</p>`:""}${f&&f.vol==="draconiche"?`<p class="hint" style="margin-top:6px">Tratti draconici: volo a bassa quota, massimo 1 m dal suolo e nessun carico oltre il leggero fino al 17° livello, poi volo standard${f.nome==="Drago d'Argento"?" (Drago d'Argento: dal 14° con Ascesa Argentea)":""}. Multiattacco mai concesso: gli attacchi secondari hanno −5 fisso. Nuotare e Scalare della forma danno +8 alle prove. Durata standard delle capacità: ${Math.floor(p.livello/4)+2} round.${p.archetipo==="tiamath"?" Tutti gli attacchi naturali della forma hanno i benefici delle armi morfiche con il dado maggiore.":""}</p>`:""}${f&&f.vol==="vegetali"?`<p class="hint" style="margin-top:6px">Tratti dei Vegetali: immune a <span class="cond">Paralizzato</span>, <span class="cond">Stordito</span>, <b>[VELENO]</b> e <b>[SONNO]</b>. Restano possibili [INFLUENZA MENTALE], colpi critici e Attacchi Furtivi.</p>`:""}${p.classe==="morfico"&&p.archetipo==="arboreo"&&L>=4?`<p class="hint" style="margin-top:6px"><b>Corpo vegetale:</b> ${L>=14?75:L>=8?50:25}% di ignorare critici e danni da precisione; +4 ai TS contro [VELENO], [PARALISI], [TORPORE] e [SONNO]${f?" (immunità piena in forma maggiore)":""}; immune a [RISUCCHIO DI SANGUE]; 50% a inizio turno di terminare [SANGUINAMENTO].</p>`:""}${p.classe==="morfico"&&p.archetipo==="crisalide"&&L>=4?`<p class="hint" style="margin-top:6px"><b>Corpo chitinoso:</b> RD ${Math.floor(L/2)}/contundente (si somma a una RD dello stesso tipo della forma, fino a ${Math.floor(L/2)+5}); immune a [SANGUINAMENTO] e [RISUCCHIO DI SANGUE]; +4 ai TS contro [MALATTIA]${f?" (immunità piena in forma maggiore)":""}.</p>`:""}${f&&f.vol==="elementali"?`<p class="hint" style="margin-top:6px">Tratti elementali: immune al proprio elemento${SIZES.indexOf(R.size)>=3?"; immune a <b>[SANGUINAMENTO]</b>, colpi critici e Attacchi Furtivi":""}${R.size==="Enorme"?"; RD 5/—":""}. Restano possibili <span class="cond">Paralizzato</span>, <span class="cond">Stordito</span>, <b>[VELENO]</b> e <b>[SONNO]</b>.${f.accurata?" <b>Arma Accurata:</b> il TxC usa la Destrezza, il danno resta sulla Forza.":""}${/Volare/.test(R.speed)?" Volo: massimo 1 m dal suolo fino al 17° livello, poi volo standard; nessun limite di taglia.":""}</p>`:""}${f&&f.vol==="parassiti"?`<p class="hint" style="margin-top:6px">Mente del druido: mantieni coscienza, Int, Sag e Car e non ottieni l'immunità agli effetti mentali dei parassiti.${R.size==="Minuscola"&&/Volare/.test(R.speed)?" Volo dei parassiti: solo a taglia Minuscola, massimo 1 m dal suolo fino al 17° livello, poi senza limite d'altezza.":""}</p>`:""}${f&&f.cat==="Volanti"?`<p class="hint" style="margin-top:8px">Volo a bassa quota: massimo 1 m dal suolo e solo carico leggero fino al 17° livello; dal 18° volo standard.</p>`:""}</div>
+  ${abilScheda(p,R)}
+  ${incBox(p,R)}
+  ${talScheda(p)}
   ${f?`<div class="box"><h2>Capacità straordinarie</h2>${R.caps.map(c=>`<div class="cap${c.on.on?"":" off"}"><span class="cn">${rich(c.nome)}</span>${c.tag?`<span class="ct">[${esc(c.tag)}]</span>`:""}${!c.on.on?` <span class="pill">non a questa taglia</span>`:""}${c.on.note?` <span class="pill">${esc(c.on.note)}</span>`:""}<p>${rich(lvlTxt(c.corpo,p,R.dM,R.soffio||(R.f&&R.f.vol==="draconiche"?{n:Math.min(16,Math.max(R.f.soffio.taglie[R.size].dadi,p.livello-4)),dado:R.f.soffio.dado,cd:10+Math.floor(p.livello/2)+R.Cos+R.dM.Cos}:null)))}</p></div>`).join("")}
     ${f.note&&f.note.length?`<p class="hint">${esc(f.note.join(" "))}</p>`:""}</div>`:""}
   ${p.classe==="morfico"?`<div class="box"><h2>Aspetti attivi</h2>${aspTxt.length?aspTxt.map(a=>`<div class="cap"><span class="cn">${esc(a.nome)}</span>${f&&a.animali.includes(f.nome)?` <span class="pill">forma maggiore</span>`:` <span class="pill">forma minore</span>`}<p><b>Potenziamento:</b> ${potTxt(a.id,L)}. <b>Passivo:</b> ${rich(lvlTxt(a.passivo,p,R.dM))}</p></div>`).join(""):`<p class="hint">Nessun aspetto attivo.</p>`}
@@ -1185,7 +1434,7 @@ function renderScheda(){
     <li>${f&&f.vol==="giganti"?"L'equipaggiamento si ridimensiona con te e resta pienamente utilizzabile: armatura e scudo contano sempre, anche senza qualità selvatica.":`L'equipaggiamento si fonde nel corpo; continuano a funzionare solo gli oggetti con bonus costanti${p.arm.selvatica?" e l'armatura selvatica":""}.`}</li>
     <li>${p.classe==="druido"&&p.archetipo==="cantore"&&f.vol==="vegetali"?"In forma vegetale conservi la voce: puoi parlare e lanciare incantesimi con componenti verbali e somatiche.":p.classe==="morfico"&&p.archetipo==="arboreo"?"Puoi parlare (Lingua verdeggiante), ma non lanciare incantesimi con componenti verbali o somatiche.":p.classe==="morfico"&&p.archetipo==="crisalide"?"Non puoi parlare né lanciare incantesimi con componenti verbali o somatiche, ma comunichi con i parassiti (Lingua feromonica).":f&&f.vol==="elementali"?"Non puoi parlare né lanciare incantesimi con componenti verbali o somatiche; comunichi con gli elementali del tuo elemento.":f&&f.vol==="giganti"?"Parli normalmente e lanci incantesimi con componenti verbali e somatiche; comprendi e parli il Gigante.":f&&f.vol==="draconiche"?"Non puoi parlare né lanciare incantesimi con componenti verbali o somatiche; comunichi con altri draghi e con le creature dello stesso tipo.":"Non puoi parlare né lanciare incantesimi con componenti verbali o somatiche."}</li>
     <li>Perdi sensi, velocità, attacchi naturali, portata e tratti razziali della forma originale; ottieni quelli della forma.</li>
-    ${p.classe==="druido"?"<li>Gli effetti che modificano la taglia non hanno effetto su di te.</li>":""}`:`<li>Le forme minori non sono effetti di [METAMORFOSI]: conservi equipaggiamento, parola e mani.</li>`}
+    ${p.classe==="druido"?"<li>Gli effetti che modificano la taglia non hanno effetto su di te.</li>":""}`:p.classe==="druido"?`<li>Forma naturale: conservi equipaggiamento, parola e incantesimi.</li>`:`<li>Le forme minori non sono effetti di [METAMORFOSI]: conservi equipaggiamento, parola e mani.</li>`}
   </ul>
   <details class="more"><summary>Dettaglio dei calcoli</summary><div class="calc" style="margin-top:6px">
     <div><b>CA ${R.CA}</b> = ${esc(R.caCalc.join(" + "))}</div>
@@ -1199,6 +1448,8 @@ function renderScheda(){
   const pag=$("pa-g");if(pag)pag.addEventListener("change",e=>{p.paG=+e.target.value;save();renderScheda()});
   el.querySelectorAll("[data-buff]").forEach(b=>b.addEventListener("click",()=>{const x=p.buff[+b.dataset.buff];x.on=!x.on;save();renderScheda()}));
   const je=$("j-enl");if(je)je.addEventListener("change",e=>{p.jEnl=e.target.checked;save();renderScheda()});
+  bindStato(p,R);
+  el.querySelectorAll("[data-vk]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.vk==="nat")p.vista={kind:"naturale"};else if(p.ultimaForma)p.vista={...p.ultimaForma};save();renderScheda();renderForme();window.scrollTo({top:0})}));
   el.querySelectorAll("[data-sz]").forEach(b=>b.addEventListener("click",()=>{p.vista={kind:"animale",nome:f.nome,taglia:b.dataset.sz};save();renderScheda();renderForme()}));
 }
 
